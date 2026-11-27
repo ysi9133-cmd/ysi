@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신약 파노라마 공과 메이커</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 따뜻하고 또렷한 교사용 도구, 아이들 눈높이의 놀이감
+   IDEA: 의정부 경전철 노선도처럼 신약을 13개 정거장으로 달리는 '파노라마 노선'
+   PICTURE: 첫 화면을 가로지르는 큰 노선도. 정거장=공과 한 과, 구간색=성경 묶음
+   COLOUR and TYPE: 흰 바탕, 갈릴리 바다 파랑 주색, 햇살 노랑 보조, 산호 강조 / Jua 제목 + Noto Sans KR 본문
+   LAYOUT: 제목 → 노선도 → (설정 | 교재 종이) 2단 → 손동작 암송 띠 → 저장한 공과 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1b26);--ink:light-dark(#14202b,#eef3f7);--mute:light-dark(#5b6876,#a5b3c1);
+--sea:light-dark(#1f6fb2,#5aa8ea);--sun:#ffc93c;--coral:light-dark(#e8553d,#ff7a62);
+--panel:light-dark(#f2f6fa,#16263450);--line:light-dark(#dce4ec,#2a3b4b);--paper:light-dark(#ffffff,#132230)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--sea);color:#fff;padding-bottom:0}
+header h1{font-size:clamp(32px,5vw,50px);text-wrap:balance}
+header p{margin:8px 0 0;opacity:.9;max-width:62ch}
+/* 노선도 */
+.mapband{background:var(--sea);color:#fff;padding:20px 0 34px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;padding:0 max(5vw,16px);max-width:1240px;margin:0 auto 6px}
+.legend span::before{content:"";display:inline-block;width:22px;height:8px;border-radius:4px;background:var(--c);margin-right:6px;vertical-align:middle}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px max(5vw,16px) 8px;gap:0;scrollbar-width:thin}
+.st{flex:0 0 112px;scroll-snap-align:start;position:relative;background:none;border:0;color:#fff;font:inherit;cursor:pointer;padding:0 4px 4px;text-align:center}
+.st::before{content:"";position:absolute;top:44px;left:0;right:0;height:12px;background:var(--c)}
+.st:first-child::before{left:50%;border-radius:6px 0 0 6px}.st:last-child::before{right:50%}
+.st .no{display:block;font-size:13px;opacity:.85;height:22px}
+.st .dot{position:relative;display:grid;place-items:center;width:44px;height:44px;margin:6px auto 0;border-radius:50%;background:#fff;border:6px solid var(--c);color:#14202b;font:20px Jua;transition:transform .2s}
+.st .kw{display:block;font:24px/1.1 Jua;margin-top:10px}
+.st .tt{display:block;font-size:13px;opacity:.88;margin-top:4px;line-height:1.35}
+.st[aria-pressed=true] .dot{background:var(--sun);transform:scale(1.22)}
+.st[aria-pressed=true] .kw{color:var(--sun)}
+.st:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:10px}
+.navbtns{display:flex;gap:8px;justify-content:flex-end;padding:0 max(5vw,16px);max-width:1240px;margin:0 auto}
+.navbtns button{background:#ffffff26;color:#fff;border:0;border-radius:22px;width:44px;height:44px;font-size:20px;cursor:pointer}
+/* 본문 2단 */
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.side{background:var(--panel);border-radius:18px;padding:22px}
+.side h2{font-size:30px;margin:2px 0 4px}
+.badge{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--c);border-radius:99px;padding:2px 10px}
+.refs{color:var(--mute);font-size:14px;margin:4px 0 10px}
+.core{margin:0 0 16px}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg button{min-height:44px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;font:inherit;font-size:14px;cursor:pointer;padding:4px}
+.seg button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff;font-weight:700}
+select,textarea,input{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper);color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+.go{width:100%;min-height:54px;margin-top:18px;border:0;border-radius:14px;background:var(--coral);color:#fff;font:22px Jua;cursor:pointer}
+.go:disabled{opacity:.6;cursor:wait}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+/* 교재 종이 */
+.paper{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,36px);box-shadow:0 10px 30px #1f6fb214}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tools button{min-height:44px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:0 14px;font:inherit;font-size:14px;cursor:pointer}
+.tools .msg{align-self:center;font-size:13px;color:var(--mute)}
+.paper h2{font-size:clamp(28px,3.4vw,40px);text-wrap:balance}
+.paper h3{font-size:24px;margin:28px 0 8px;color:var(--sea)}
+.paper .sub{color:var(--mute);margin:6px 0 0}
+.pano{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 0}
+.pano div{border-radius:12px;padding:10px 12px;background:var(--panel);font-size:14px}
+.pano div b{display:block;font:18px Jua;color:var(--sea)}
+.pano .now{background:var(--sun);color:#14202b}.pano .now b{color:#14202b}
+@media(max-width:600px){.pano{grid-template-columns:minmax(0,1fr)}}
+.time{font-size:13px;font-weight:700;color:var(--coral);white-space:nowrap}
+.paper ul,.paper ol{padding-left:1.3em;margin:6px 0}
+.paper li{margin:4px 0}
+.story p{margin:0 0 10px;max-width:70ch}
+.box{border-left:5px solid var(--sun);background:var(--panel);border-radius:0 12px 12px 0;padding:12px 16px;margin:10px 0}
+.qs b{color:var(--coral)}
+.ws{border:2px dashed var(--line);border-radius:14px;padding:16px;margin-top:8px}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+.empty h2{color:var(--ink);margin-bottom:10px}
+.loading{display:flex;gap:12px;align-items:center;color:var(--mute)}
+.train{width:46px;height:20px;border-radius:8px;background:var(--sea);position:relative;animation:run 1.2s ease-in-out infinite alternate}
+.train::after{content:"";position:absolute;inset:5px 8px;border-radius:3px;background:var(--sun)}
+@keyframes run{to{transform:translateX(24px)}}
+@media(prefers-reduced-motion:reduce){.train{animation:none}.st .dot{transition:none}}
+/* 손동작 띠 */
+.chant{background:var(--sun);color:#14202b}
+.chant h2{font-size:clamp(26px,3vw,36px)}
+.chant p{margin:6px 0 16px;max-width:66ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#fff;border-radius:14px;padding:8px 12px;font-size:14px;box-shadow:0 2px 0 #00000014}
+.chip b{font:20px Jua;margin-right:6px}
+.saved h2{font-size:28px;margin-bottom:10px}
+.saved ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.saved li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px}
+.saved li span{flex:1 1 220px}
+.saved button{min-height:40px;border:0;border-radius:10px;padding:0 12px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+footer{font-size:13px;color:var(--mute);padding:0 max(5vw,16px) 32px;max-width:1240px;margin:0 auto}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>신약 파노라마 공과 메이커</h1>
+<p>마태복음부터 요한계시록까지, 13개 정거장으로 달리는 신약 이야기. 정거장을 고르고 학년과 시간을 정하면 그 주 공과와 활동지를 만들어 줍니다.</p>
+</div></header>
+
+<section class="mapband" aria-label="신약 파노라마 노선도">
+<div class="legend" id="legend"></div>
+<div class="track" id="track" role="group" aria-label="정거장 선택"></div>
+<div class="navbtns"><button id="prev" aria-label="이전 정거장">←</button><button id="next" aria-label="다음 정거장">→</button></div>
+</section>
+
+<main class="band"><div class="wrap grid">
+<aside class="side" id="side">
+<span class="badge" id="sBadge"></span>
+<h2 id="sTitle"></h2>
+<p class="refs" id="sRefs"></p>
+<p class="core" id="sCore"></p>
+
+<label>학년</label>
+<div class="seg" id="grade">
+<button data-v="12">1–2학년</button><button data-v="34">3–4학년</button><button data-v="56">5–6학년</button><button data-v="all">1–6 통합</button>
+</div>
+<label>공과 시간</label>
+<div class="seg s3" id="mins"><button data-v="20">20분</button><button data-v="30">30분</button><button data-v="45">45분</button></div>
+<label>중점</label>
+<div class="seg" id="focus"><button data-v="이야기">이야기</button><button data-v="만들기">만들기</button><button data-v="게임">게임</button><button data-v="토론">토론</button></div>
+<label for="kids">우리 반 아이들 수</label>
+<select id="kids"><option>5명 이하</option><option selected>6–10명</option><option>11–20명</option><option>20명 이상(연합)</option></select>
+<label for="note">덧붙일 요청 (선택)</label>
+<textarea id="note" placeholder="예: 새친구가 2명 와요 / 준비물은 A4와 색연필만 / 추수감사주일과 연결해 주세요"></textarea>
+<button class="go" id="go">이번 주 공과 만들기</button>
+<p class="hint" id="aiHint">처음 누르면 Claude 사용 동의 창이 뜹니다.</p>
+</aside>
+
+<article class="paper" id="paper" aria-live="polite"></article>
+</div></main>
+
+<section class="band chant"><div class="wrap">
+<h2>파노라마 손동작 암송</h2>
+<p>매주 공과 시작 때 13개 낱말을 손동작과 함께 외치면, 몇 주 지나지 않아 아이들이 신약 전체 흐름을 한 호흡에 말할 수 있어요. 이번 주 정거장까지만 외치고, 다음 정거장은 "다음 주에 만나요!"로 끝내 주세요.</p>
+<div class="chips" id="chips"></div>
+</div></section>
+
+<section class="band saved"><div class="wrap">
+<h2>저장한 공과</h2>
+<ul id="savedList"></ul>
+</div></section>
+<footer>성경 본문은 교회에서 사용하는 번역본으로 직접 읽어 주세요. 앱이 만든 공과는 초안이니, 교역자의 눈으로 한 번 더 살피고 우리 반 아이들에 맞게 다듬어 사용하세요.</footer>
+
+<script>
+{
+const G={
+ mid:{n:"중간기",c:"#8a94a6"},gos:{n:"복음서",c:"#1f6fb2"},act:{n:"사도행전",c:"#e8553d"},ep:{n:"서신서",c:"#e0a100"},rev:{n:"요한계시록",c:"#6a4fc7"}
+};
+const S=[
+ {g:"mid",kw:"기다림",t:"400년의 침묵",r:"말라기 4:5–6, 갈라디아서 4:4",v:"갈라디아서 4:4",m:"손목시계를 들여다보는 동작",core:"구약의 마지막 예언 뒤 약 400년 동안 새 말씀이 없었지만, 하나님은 약속을 잊지 않고 때를 준비하고 계셨어요."},
+ {g:"gos",kw:"탄생",t:"예수님이 오셨어요",r:"마태복음 1:18–25, 누가복음 2:1–20",v:"누가복음 2:11",m:"두 팔로 아기를 안는 동작",core:"하나님이 약속하신 구원자가 베들레헴 말구유에 아기로 오셨어요."},
+ {g:"gos",kw:"준비",t:"침례 요한과 예수님의 침례",r:"마태복음 3:1–17, 4:1–11",v:"마태복음 3:17",m:"두 손으로 길을 평평하게 닦는 동작",core:"침례 요한이 길을 준비했고, 예수님은 침례를 받으신 뒤 광야에서 시험을 말씀으로 이기셨어요."},
+ {g:"gos",kw:"부르심",t:"나를 따라오라",r:"마태복음 4:18–22, 누가복음 5:1–11",v:"마태복음 4:19",m:"손짓으로 '이리 와' 부르는 동작",core:"예수님은 평범한 어부들을 제자로 부르셨고, 오늘 우리도 부르세요."},
+ {g:"gos",kw:"가르침",t:"하나님 나라 이야기",r:"마태복음 5–7장, 13장",v:"마태복음 6:33",m:"두 손을 책처럼 펼치는 동작",core:"예수님은 산 위의 설교와 비유로 하나님 나라가 어떤 곳인지 가르치셨어요."},
+ {g:"gos",kw:"기적",t:"표적과 기적",r:"요한복음 2장, 6장, 11장",v:"요한복음 20:31",m:"두 손을 반짝반짝 흔드는 동작",core:"예수님의 기적은 그분이 누구신지 알려 주는 표지판이에요."},
+ {g:"gos",kw:"십자가",t:"나를 위한 십자가",r:"마태복음 26–27장, 요한복음 19장",v:"로마서 5:8",m:"두 팔을 옆으로 펴서 십자가 모양",core:"예수님은 우리 죄를 대신 지시고 십자가에서 죽으셨어요. 가장 큰 사랑이에요."},
+ {g:"gos",kw:"부활",t:"다시 사신 예수님",r:"마태복음 28장, 사도행전 1:1–11",v:"요한복음 11:25",m:"웅크렸다가 두 팔을 번쩍 드는 동작",core:"예수님은 죽음을 이기고 다시 사셨고, 하늘로 오르시며 다시 오겠다고 약속하셨어요."},
+ {g:"act",kw:"성령",t:"교회가 태어났어요",r:"사도행전 2장",v:"사도행전 1:8",m:"두 손으로 바람을 일으키는 동작",core:"약속대로 성령님이 오셨고, 그날 첫 교회가 시작되었어요."},
+ {g:"act",kw:"퍼짐",t:"예루살렘에서 땅끝까지",r:"사도행전 6–12장",v:"사도행전 8:4",m:"모은 두 손을 활짝 펼치는 동작",core:"핍박 속에서도 복음은 더 멀리 퍼졌고, 교회를 괴롭히던 사울이 예수님을 만나 바뀌었어요."},
+ {g:"act",kw:"전도여행",t:"바울의 전도여행",r:"사도행전 13–28장",v:"로마서 1:16",m:"제자리에서 힘차게 걷는 동작",core:"바울과 동역자들은 바다 건너 여러 도시로 복음을 들고 갔어요."},
+ {g:"ep",kw:"편지",t:"교회에 보낸 편지",r:"로마서 ~ 유다서",v:"에베소서 2:8",m:"손가락으로 편지를 쓰는 동작",core:"사도들은 편지를 써서 교회가 무엇을 믿고 어떻게 살아야 하는지 가르쳤어요."},
+ {g:"rev",kw:"완성",t:"새 하늘과 새 땅",r:"요한계시록 21–22장",v:"요한계시록 21:4",m:"두 손으로 머리 위에 왕관 모양",core:"예수님이 다시 오셔서 눈물과 아픔이 없는 새 하늘과 새 땅을 이루세요."}
+];
+const GRADE={"12":"1–2학년","34":"3–4학년","56":"5–6학년","all":"1–6학년 통합"};
+const GUIDE={
+ "12":"1~2학년: 한글 읽기가 서툰 아이가 있음. 문장은 짧게, 반복과 소리 흉내, 몸동작과 그림 위주. 집중은 7분 안팎이니 활동을 잘게 나눌 것. 활동지는 그리기·스티커·선 잇기 중심, 쓰기는 낱말 1~2개.",
+ "34":"3~4학년: 이야기 흐름과 인물의 마음에 관심이 큼. 협동 게임과 역할극, 짧은 문장 쓰기 가능. 성경 찾기를 함께 연습.",
+ "56":"5~6학년: '왜?'를 묻는 나이. 스스로 성경 찾기, 근거 대며 토론, 앞뒤 정거장과의 연결을 설명하게 할 것. 유치하게 느끼지 않도록 존중하는 말투, 학교·학원·스마트폰 등 실제 고민과 연결.",
+ "all":"1~6학년 통합반: 고학년을 저학년 짝꿍 도우미로 세우고, 모든 활동과 활동지는 '쉬운 단계/도전 단계' 두 난이도로 제시. 질문도 저학년용·고학년용을 나눌 것."
+};
+const st={i:2,grade:"34",mins:"30",focus:"이야기",lesson:null};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fix=s=>String(s??"").replace(/세례/g,"침례");
+const arr=a=>Array.isArray(a)?a:(a?[a]:[]);
+let sample=null,downloads=null;
+
+$("legend").innerHTML=Object.values(G).map(g=>`<span style="--c:${g.c}">${g.n}</span>`).join("");
+$("track").innerHTML=S.map((s,i)=>`<button class="st" data-i="${i}" style="--c:${G[s.g].c}" aria-pressed="false"><span class="no">${i+1}과</span><span class="dot">${i+1}</span><span class="kw">${s.kw}</span><span class="tt">${s.t}</span></button>`).join("");
+$("chips").innerHTML=S.map((s,i)=>`<span class="chip"><b>${i+1}. ${s.kw}</b>${s.m}</span>`).join("");
+
+function segInit(id,key){
+ const el=$(id);
+ const paint=()=>el.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===st[key]));
+ el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st[key]=b.dataset.v;paint();remember()});
+ paint();
+}
+function remember(){try{localStorage.setItem("ntp-set",JSON.stringify({i:st.i,grade:st.grade,mins:st.mins,focus:st.focus}))}catch(e){}}
+try{Object.assign(st,JSON.parse(localStorage.getItem("ntp-set")||"{}"))}catch(e){}
+
+function pick(i,scroll){
+ st.i=Math.max(0,Math.min(S.length-1,i));
+ const s=S[st.i];
+ document.querySelectorAll(".st").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===st.i));
+ $("side").style.setProperty("--c",G[s.g].c);
+ $("sBadge").textContent=`${st.i+1}과 · ${G[s.g].n}`;
+ $("sTitle").textContent=s.t;
+ $("sRefs").textContent=`본문 ${s.r} · 암송 ${s.v}`;
+ $("sCore").textContent=s.core;
+ if(scroll){const b=document.querySelector(`.st[data-i="${st.i}"]`);b&&b.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"})}
+ if(!st.lesson||st.lesson._i!==st.i)renderEmpty();
+ remember();
+}
+$("track").addEventListener("click",e=>{const b=e.target.closest(".st");if(b)pick(+b.dataset.i,true)});
+$("prev").addEventListener("click",()=>pick(st.i-1,true));
+$("next").addEventListener("click",()=>pick(st.i+1,true));
+$("track").addEventListener("keydown",e=>{if(e.key==="ArrowRight"){pick(st.i+1,true);document.querySelector(`.st[data-i="${st.i}"]`).focus()}if(e.key==="ArrowLeft"){pick(st.i-1,true);document.querySelector(`.st[data-i="${st.i}"]`).focus()}});
+
+function renderEmpty(){
+ const s=S[st.i],p=S[st.i-1],n=S[st.i+1];
+ st.lesson=null;
+ $("paper").innerHTML=`<div class="empty"><h2>${st.i+1}과 · ${esc(s.t)}</h2><p>왼쪽에서 학년·시간·중점을 고르고 <b>이번 주 공과 만들기</b>를 눌러 주세요.<br>도입 활동, 이야기 대본, 학년별 질문, 만들기·게임, 활동지까지 한 번에 나옵니다.</p></div>
+ <h3>기본 흐름 (미리 보기)</h3>
+ <div class="pano"><div><b>지난 정거장</b>${p?esc(p.kw+" · "+p.t):"구약의 마지막, 말라기"}</div><div class="now"><b>이번 정거장</b>${esc(s.kw+" · "+s.t)}</div><div><b>다음 정거장</b>${n?esc(n.kw+" · "+n.t):"우리가 기다리는 그날"}</div></div>
+ <div class="box"><b>손동작</b> ${esc(s.m)}<br><b>핵심</b> ${esc(s.core)}</div>`;
+}
+
+function buildPrompt(){
+ const s=S[st.i],p=S[st.i-1],n=S[st.i+1];
+ return `너는 10년 넘게 초등부 주일학교를 섬긴 교역자이자 어린이 신앙교육 전문가다. 경기도 의정부의 교회 초등부에서 쓸 '신약 파노라마' 13과 시리즈 중 한 과의 공과를 만든다.
+
+[이번 과] ${st.i+1}과 / 13과 — 정거장 낱말 "${s.kw}", 제목 "${s.t}"
+본문: ${s.r} / 암송 구절: ${s.v} / 핵심: ${s.core} / 손동작: ${s.m}
+지난 정거장: ${p?p.kw+" — "+p.t:"(없음, 구약의 마지막 말라기)"} / 다음 정거장: ${n?n.kw+" — "+n.t:"(없음, 시리즈 마지막)"}
+전체 13정거장: ${S.map((x,i)=>(i+1)+"."+x.kw).join(" ")}
+
+[반 정보] ${GRADE[st.grade]}, 아이 ${$("kids").value}, 공과 시간 ${st.mins}분, 중점: ${st.focus}
+학년 지침: ${GUIDE[st.grade]}
+교사 요청: ${$("note").value.trim()||"없음"}
+
+[원칙]
+- 반드시 '세례'가 아니라 '침례'라고 쓴다(침례 요한, 침례를 받으셨다 등). 예외 없음.
+- 성경 사실에 충실하고, 성경에 없는 내용을 사실처럼 지어내지 않는다. 장면 묘사는 상상임이 티 나지 않게 과장하지 말 것.
+- 성경 구절은 길게 인용하지 말고 장절만 적는다. 암송은 교회 성경으로 외우게 하고, 이해를 돕는 '쉬운 말 풀이'를 한 문장으로 덧붙인다.
+- 의정부 아이들의 일상 예시를 1~2개 자연스럽게 쓴다(의정부 경전철, 중랑천 산책로, 수락산·도봉산, 행복로, 학교·학원 생활 등). 억지로 넣지 말 것.
+- 매 과 시작에 '파노라마 손동작 암송'(1과부터 이번 과까지 낱말+손동작)을 넣고, 지난 정거장과 이어 주고 다음 정거장을 예고한다.
+- 시간 배분의 합이 ${st.mins}분이 되게 한다. 준비물은 교회에서 쉽게 구할 것(A4, 색연필, 가위, 풀, 포스트잇 등).
+- 복음의 핵심(예수님이 누구신지, 나와 어떤 관계인지)이 분명하되 아이를 겁주거나 죄책감을 강요하지 않는다.
+- 아이들에게 하는 말은 교사가 그대로 읽어도 되는 다정한 입말로.
+
+[출력] 아래 JSON 하나만 출력. 코드블록·설명 금지. 모든 값은 한국어 문자열 또는 문자열 배열.
+{"title":"공과 제목","theme":"한 문장 주제","goals":["앎 목표","느낌 목표","행함 목표"],
+"recap":"지난 정거장과 잇는 말(2문장)","preview":"다음 정거장 예고(1문장)",
+"flow":[{"time":"5분","step":"단계 이름","detail":"무엇을 하는지"}],
+"opening":{"name":"도입 활동 이름","how":["진행 순서"]},
+"story":["이야기 대본 문단1","문단2","..."],
+"questions":[{"level":"확인|생각|적용 또는 저학년|고학년","q":"질문","a":"기대 답 또는 교사 도움말"}],
+"activity":{"name":"${st.focus} 활동 이름","materials":["준비물"],"steps":["순서"],"tip":"진행 팁"},
+"memory":{"verse":"${s.v}","easy":"쉬운 말 풀이 한 문장","method":"외우는 방법"},
+"mission":"이번 주 생활 미션(집·학교에서)","prayer":"아이들과 함께 드리는 짧은 기도(따라 하기 쉽게)",
+"worksheet":{"title":"활동지 제목","items":["활동지 문제/활동 4~6개, 빈칸은 ___ 로"]},
+"teacher":["교사 준비 팁·주의할 점 2~4개"]}`;
+}
+
+function parseJSON(t){
+ t=String(t||"");const a=t.indexOf("{"),b=t.lastIndexOf("}");
+ if(a<0||b<a)throw new Error("format");
+ return JSON.parse(t.slice(a,b+1));
+}
+
+async function generate(){
+ if(!sample){$("aiHint").textContent="이 화면에서는 Claude를 부를 수 없어요. claude.ai에서 이 페이지를 열어 주세요.";return}
+ const btn=$("go");btn.disabled=true;btn.textContent="공과 만드는 중…";
+ $("paper").innerHTML=`<div class="loading"><span class="train"></span><span id="prog">${st.i+1}과 정거장으로 출발합니다…</span></div>`;
+ try{
+  const r=await sample(buildPrompt(),{modelTier:"default",onText:({text})=>{const p=$("prog");if(p)p.textContent=text&&text!=="Thinking..."?`교재를 쓰고 있어요 · ${text.length.toLocaleString()}자`:"구성을 생각하고 있어요…"}});
+  const L=parseJSON(fix(r.text));
+  L._i=st.i;L._grade=st.grade;L._mins=st.mins;L._focus=st.focus;L._at=new Date().toLocaleDateString("ko-KR");
+  st.lesson=L;renderLesson(L);saveLesson(L);
+ }catch(e){
+  const m=e&&e.code==="not_granted"?"Claude 사용이 허락되지 않았어요. 다시 누르면 동의 창이 뜹니다.":e&&e.code==="rate_limited"?"요청이 많아 잠시 쉬어야 해요. 1~2분 뒤 다시 눌러 주세요.":e&&e.message==="format"||e instanceof SyntaxError?"교재 형식이 깨져서 받았어요. 한 번 더 눌러 주세요.":"공과를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.";
+  $("paper").innerHTML=`<div class="empty"><h2>앗, 잠깐 멈췄어요</h2><p>${esc(m)}</p></div>`;
+ }finally{btn.disabled=false;btn.textContent="이번 주 공과 만들기"}
+}
+$("go").addEventListener("click",generate);
+
+function lessonHTML(L,forFile){
+ const s=S[L._i],p=S[L._i-1],n=S[L._i+1];
+ const li=a=>arr(a).map(x=>`<li>${esc(x)}</li>`).join("");
+ const o=L.opening||{},ac=L.activity||{},me=L.memory||{},ws=L.worksheet||{};
+ return `<h2>${L._i+1}과 · ${esc(L.title||s.t)}</h2>
+ <p class="sub">${esc(GRADE[L._grade])} · ${esc(L._mins)}분 · 중점 ${esc(L._focus)} · 본문 ${esc(s.r)}</p>
+ <div class="pano"><div><b>지난 정거장</b>${p?esc(p.kw):"말라기"}</div><div class="now"><b>이번 정거장</b>${esc(s.kw)}</div><div><b>다음 정거장</b>${n?esc(n.kw):"그날"}</div></div>
+ <div class="box"><b>주제</b> ${esc(L.theme)}</div>
+ <h3>공과 목표</h3><ol>${li(L.goals)}</ol>
+ <h3>시간 계획</h3><ul>${arr(L.flow).map(f=>`<li><span class="time">${esc(f.time)}</span> <b>${esc(f.step)}</b> — ${esc(f.detail)}</li>`).join("")}</ul>
+ <h3>파노라마 잇기</h3><p>${esc(L.recap)}</p><div class="box"><b>손동작 암송</b> ${S.slice(0,L._i+1).map(x=>esc(x.kw)).join(" → ")}<br><b>오늘 동작</b> ${esc(s.m)}</div>
+ <h3>도입 · ${esc(o.name)}</h3><ol>${li(o.how)}</ol>
+ <h3>이야기 대본</h3><div class="story">${arr(L.story).map(x=>`<p>${esc(x)}</p>`).join("")}</div>
+ <h3>함께 나눌 질문</h3><ul class="qs">${arr(L.questions).map(q=>`<li><b>[${esc(q.level)}]</b> ${esc(q.q)}<br><small>${esc(q.a)}</small></li>`).join("")}</ul>
+ <h3>${esc(L._focus)} 활동 · ${esc(ac.name)}</h3><p><b>준비물</b> ${arr(ac.materials).map(esc).join(", ")}</p><ol>${li(ac.steps)}</ol>${ac.tip?`<div class="box"><b>팁</b> ${esc(ac.tip)}</div>`:""}
+ <h3>암송 · ${esc(me.verse||s.v)}</h3><p>${esc(me.easy)}</p><p><b>외우는 방법</b> ${esc(me.method)}</p>
+ <h3>이번 주 미션</h3><p>${esc(L.mission)}</p>
+ <h3>함께 드리는 기도</h3><div class="box">${esc(L.prayer)}</div>
+ <p class="sub">다음 주 예고: ${esc(L.preview)}</p>
+ <h3>활동지 · ${esc(ws.title)}</h3><div class="ws"><p>이름: ________ &nbsp; ${L._i+1}과 · ${esc(s.kw)}</p><ol>${li(ws.items)}</ol></div>
+ <h3>교사 준비 노트</h3><ul>${li(L.teacher)}</ul>`;
+}
+function renderLesson(L){
+ $("paper").innerHTML=`<div class="tools"><button id="tCopy">교재 복사</button><button id="tDl" ${downloads?"":"hidden"}>인쇄용 파일 받기</button><button id="tWs" ${downloads?"":"hidden"}>활동지만 받기</button><button id="tRe">다시 만들기</button><span class="msg" id="tMsg"></span></div>`+lessonHTML(L);
+ $("tCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("paper").innerText.replace(/^.*?\n/,""));$("tMsg").textContent="복사했어요. 한글·워드에 붙여 넣으세요."}catch(e){$("tMsg").textContent="복사가 막혔어요. 본문을 드래그해 복사해 주세요."}};
+ $("tRe").onclick=generate;
+ $("tDl").onclick=()=>dl(L,false);$("tWs").onclick=()=>dl(L,true);
+}
+function fileDoc(L,wsOnly){
+ const s=S[L._i],ws=L.worksheet||{};
+ const body=wsOnly?`<h1>${esc(ws.title||s.t)}</h1><p>신약 파노라마 ${L._i+1}과 · ${esc(s.kw)} · ${esc(GRADE[L._grade])}</p><p>이름: ______________ &nbsp; 날짜: ________</p><ol class="big">${arr(ws.items).map(x=>`<li>${esc(x)}</li>`).join("")}</ol><p>손동작 암송: ${S.slice(0,L._i+1).map(x=>esc(x.kw)).join(" → ")}</p><p>암송 ${esc((L.memory||{}).verse||s.v)}</p>`:lessonHTML(L);
+ return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(s.t)}</title><style>body{font:15px/1.65 "Noto Sans KR","Malgun Gothic",sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#111}h1,h2{font-size:26px}h3{font-size:18px;color:#1f6fb2;margin:22px 0 6px;break-after:avoid}.sub,.time{color:#555}.pano{display:flex;gap:8px}.pano div{flex:1;border:1px solid #ccc;border-radius:8px;padding:6px 10px}.pano .now{background:#ffe9a8}.pano b{display:block}.box{border-left:4px solid #ffc93c;background:#f6f6f6;padding:8px 12px;margin:8px 0}.ws{border:2px dashed #999;border-radius:10px;padding:12px;break-inside:avoid}.big li{margin:0 0 70px}@media print{body{margin:0}}</style></head><body>${body}<p style="color:#888;font-size:12px">인쇄: 브라우저에서 이 파일을 열고 Ctrl+P (맥은 ⌘+P)</p></body></html>`;
+}
+async function dl(L,wsOnly){
+ const s=S[L._i];const name=`신약파노라마_${String(L._i+1).padStart(2,"0")}과_${s.kw}_${GRADE[L._grade].replace(/[–\s]/g,"")}${wsOnly?"_활동지":""}.html`;
+ const html=fileDoc(L,wsOnly);
+ try{await downloads.save({filename:name,data:html});$("tMsg").textContent="파일을 열고 Ctrl+P로 인쇄하세요."}
+ catch(e){try{await downloads.save({filename:name,data:new Blob([html],{type:"text/html"})});$("tMsg").textContent="파일을 열고 Ctrl+P로 인쇄하세요."}catch(e2){$("tMsg").textContent="저장이 취소되었거나 막혔어요."}}
+}
+
+function getSaved(){try{return JSON.parse(localStorage.getItem("ntp-saved")||"[]")}catch(e){return[]}}
+function saveLesson(L){const a=getSaved().filter(x=>!(x._i===L._i&&x._grade===L._grade));a.unshift(L);try{localStorage.setItem("ntp-saved",JSON.stringify(a.slice(0,13)))}catch(e){}renderSaved()}
+function renderSaved(){
+ const a=getSaved();
+ $("savedList").innerHTML=a.length?a.map((L,k)=>`<li><span><b>${L._i+1}과 ${esc(S[L._i].kw)}</b> · ${esc(L.title||"")} · ${esc(GRADE[L._grade])} · ${esc(L._at||"")}</span><button data-k="${k}" data-a="open">열기</button><button data-k="${k}" data-a="del">지우기</button></li>`).join(""):`<li><span>아직 저장한 공과가 없어요. 만든 공과는 이 브라우저에 13개까지 자동 저장됩니다.</span></li>`;
+}
+$("savedList").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const a=getSaved(),L=a[+b.dataset.k];if(!L)return;
+ if(b.dataset.a==="open"){st.grade=L._grade;st.mins=L._mins;st.focus=L._focus;["grade","mins","focus"].forEach(id=>$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===st[id])));pick(L._i,true);st.lesson=L;renderLesson(L);$("paper").scrollIntoView({behavior:"smooth"})}
+ else{a.splice(+b.dataset.k,1);try{localStorage.setItem("ntp-saved",JSON.stringify(a))}catch(x){}renderSaved()}});
+
+segInit("grade","grade");segInit("mins","mins");segInit("focus","focus");
+pick(st.i,false);
+setTimeout(()=>{const b=document.querySelector(`.st[data-i="${st.i}"]`);b&&b.scrollIntoView({inline:"center",block:"nearest"});window.scrollTo(0,0)},60);
+renderSaved();
+
+let tries=0;
+const hook=()=>{
+ if(window.claude&&window.claude.use){
+  window.claude.use("sample").then(x=>{sample=x;if(!x)$("aiHint").textContent="이 화면에서는 공과 생성이 꺼져 있어요. claude.ai에서 열어 주세요."}).catch(()=>{});
+  window.claude.use("downloads").then(x=>{downloads=x;if(st.lesson)renderLesson(st.lesson)}).catch(()=>{});
+ }else if(++tries<20)setTimeout(hook,250);
+ else $("aiHint").textContent="claude.ai에서 열면 공과 생성이 켜집니다.";
+};
+hook();
+}
+</script>
+</body>
+</html>
